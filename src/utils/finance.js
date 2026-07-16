@@ -59,6 +59,11 @@ export function installmentLabel(purchase, today = todayDateOnly()) {
   return `${installmentsElapsed(purchase, today)}/${installments}x`
 }
 
+export function installmentUnitValue(purchase) {
+  const installments = Math.max(1, Number(purchase.installments) || 1)
+  return (Number(purchase.totalValue) || 0) / installments
+}
+
 export function computeInstallmentCalendar(purchases, monthsAhead = 6, today = todayDateOnly()) {
   const startMonth = new Date(today.getFullYear(), today.getMonth(), 1)
   const months = Array.from({ length: monthsAhead }, (_, i) => addMonths(startMonth, i))
@@ -66,7 +71,7 @@ export function computeInstallmentCalendar(purchases, monthsAhead = 6, today = t
 
   for (const purchase of purchases) {
     const installments = Math.max(1, Number(purchase.installments) || 1)
-    const unit = (Number(purchase.totalValue) || 0) / installments
+    const unit = installmentUnitValue(purchase)
     const purchaseDate = parseDateOnly(purchase.date)
     if (!purchaseDate) continue
     const purchaseMonth = new Date(purchaseDate.getFullYear(), purchaseDate.getMonth(), 1)
@@ -121,10 +126,10 @@ export function computeSavingsSummary({ goal, initial, entries }, tripDate, toda
   }
   monthsRemaining = Math.max(monthsRemaining, 1)
 
-  const missing = safeGoal - totalSaved
-  const suggestedMonthly = goalReached ? 0 : Math.max(missing, 0) / monthsRemaining
+  const remaining = safeGoal - totalSaved
+  const suggestedMonthly = goalReached ? 0 : Math.max(remaining, 0) / monthsRemaining
 
-  return { totalSaved, progressPct, goalReached, monthsRemaining, suggestedMonthly }
+  return { totalSaved, progressPct, goalReached, monthsRemaining, suggestedMonthly, remaining }
 }
 
 export function computeSavingsEvolution(entries, initial) {

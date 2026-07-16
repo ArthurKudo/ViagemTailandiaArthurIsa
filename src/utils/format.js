@@ -1,4 +1,4 @@
-import { parseDateOnly } from './date.js'
+import { monthLabel, parseDateOnly, parseMonthKey } from './date.js'
 
 const currencyFormatter = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -19,4 +19,10 @@ export function formatDate(dateStr) {
 export function formatPercent(value, digits = 0) {
   const safe = Number.isFinite(value) ? value : 0
   return `${safe.toFixed(digits)}%`
+}
+
+export function formatMonthKey(key) {
+  const date = parseMonthKey(key)
+  if (!date) return '—'
+  return monthLabel(date)
 }

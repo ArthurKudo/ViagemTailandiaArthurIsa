@@ -24,6 +24,12 @@ export function monthKey(date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
 }
 
+export function parseMonthKey(key) {
+  if (!key) return null
+  const [y, m] = key.split('-').map(Number)
+  return new Date(y, m - 1, 1)
+}
+
 export function addMonths(date, months) {
   return new Date(date.getFullYear(), date.getMonth() + months, date.getDate())
 }
