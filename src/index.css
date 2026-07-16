@@ -8,6 +8,10 @@ html {
 
 body {
   @apply bg-paper text-ink font-sans antialiased;
+  /* Evita que o conteúdo fique atrás do notch/status bar quando o site é aberto
+     como app instalado na tela de início (status bar black-translucent no iOS). */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 /* Inputs com fonte monoespaçada para valores em dinheiro */
