@@ -36,7 +36,14 @@ export function PurchasesTab() {
   const { purchases, categories, defaultSplitArthur, addPurchase, updatePurchase, deletePurchase } =
     useAppData()
 
-  const [activeGuia, setActiveGuia] = useState(GUIAS[0].key)
+  // Abre no guia que já tem compras (importante pra quem já usava o app antes desta
+  // versão — as compras antigas caem em "geral" por padrão, então não faz sentido
+  // sempre abrir no primeiro guia cronológico, que ficaria vazio e pareceria "sumiu tudo").
+  // Sem compra nenhuma ainda (uso novo), abre no início do itinerário.
+  const [activeGuia, setActiveGuia] = useState(() => {
+    const withData = computeGuiaTotals(purchases).find((g) => g.count > 0)
+    return withData ? withData.key : GUIAS[0].key
+  })
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingPurchase, setEditingPurchase] = useState(null)
   const [deletingPurchase, setDeletingPurchase] = useState(null)
