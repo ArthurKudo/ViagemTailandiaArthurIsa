@@ -4,10 +4,17 @@
 
 html {
   -webkit-tap-highlight-color: transparent;
+  /* Impede o "bounce" de rolagem que revela um fundo em branco nas bordas —
+     no modo standalone (app instalado) isso é o principal tique visual de "site aberto no navegador". */
+  overscroll-behavior-y: none;
+  height: 100%;
 }
 
 body {
   @apply bg-paper text-ink font-sans antialiased;
+  height: 100%;
+  overscroll-behavior-y: none;
+  -webkit-overflow-scrolling: touch;
   /* Evita que o conteúdo fique atrás do notch/status bar quando o site é aberto
      como app instalado na tela de início (status bar black-translucent no iOS). */
   padding-top: env(safe-area-inset-top);

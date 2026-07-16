@@ -1,13 +1,42 @@
 import { useMemo, useState } from 'react'
 import { useAppData } from '../../context/AppDataContext.jsx'
+import { DEFAULT_GUIA, GUIAS, SEED_ITEMS } from '../../utils/constants.js'
+import { toDateInputValue, todayDateOnly } from '../../utils/date.js'
+import { computeGuiaTotals } from '../../utils/finance.js'
+import { formatCurrency } from '../../utils/format.js'
 import { ConfirmDialog } from '../common/ConfirmDialog.jsx'
 import { Modal } from '../common/Modal.jsx'
+import { GuiaTabs } from './GuiaTabs.jsx'
 import { PurchaseCard } from './PurchaseCard.jsx'
 import { PurchaseForm } from './PurchaseForm.jsx'
 
-export function PurchasesTab() {
-  const { purchases, categories, addPurchase, updatePurchase, deletePurchase } = useAppData()
+function GuiaHeader({ guia }) {
+  return (
+    <div className="rounded-2xl bg-card p-4 shadow-sm shadow-ink/5 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="font-display text-xl font-bold text-jadeDark sm:text-2xl">{guia.label}</p>
+          {guia.dateRange && (
+            <p className="text-sm text-inkSoft">
+              {guia.dateRange}
+              {guia.nights ? ` · ${guia.nights} noites` : ''}
+            </p>
+          )}
+        </div>
+        <div className="text-right">
+          <p className="text-[11px] font-medium uppercase tracking-wide text-inkSoft">Subtotal do guia</p>
+          <p className="font-money text-xl font-semibold text-jade sm:text-2xl">{formatCurrency(guia.total)}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
+export function PurchasesTab() {
+  const { purchases, categories, defaultSplitArthur, addPurchase, updatePurchase, deletePurchase } =
+    useAppData()
+
+  const [activeGuia, setActiveGuia] = useState(GUIAS[0].key)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingPurchase, setEditingPurchase] = useState(null)
   const [deletingPurchase, setDeletingPurchase] = useState(null)
@@ -15,13 +44,21 @@ export function PurchasesTab() {
   const [search, setSearch] = useState('')
   const [categoryFilter, setCategoryFilter] = useState('all')
 
+  const guiaTotals = useMemo(() => computeGuiaTotals(purchases), [purchases])
+  const activeGuiaData = guiaTotals.find((g) => g.key === activeGuia)
+
+  const guiaPurchases = useMemo(
+    () => purchases.filter((p) => (GUIAS.some((g) => g.key === p.guia) ? p.guia : DEFAULT_GUIA) === activeGuia),
+    [purchases, activeGuia],
+  )
+
   const filteredPurchases = useMemo(() => {
     const term = search.trim().toLowerCase()
-    return purchases
+    return guiaPurchases
       .filter((p) => (categoryFilter === 'all' ? true : p.category === categoryFilter))
       .filter((p) => (term ? p.name.toLowerCase().includes(term) : true))
       .sort((a, b) => (a.date < b.date ? 1 : -1))
-  }, [purchases, search, categoryFilter])
+  }, [guiaPurchases, search, categoryFilter])
 
   function openNewForm() {
     setEditingPurchase(null)
@@ -52,6 +89,25 @@ export function PurchasesTab() {
     setDeletingPurchase(null)
   }
 
+  function handleSeedGuia() {
+    // Data = hoje (quando o item é adicionado ao orçamento), não a data do trecho da
+    // viagem — `date` em todo o app representa quando a compra foi paga, não quando o
+    // serviço é usado, e usar a data do guia quebraria a barra de progresso do timer
+    // (a "primeira compra" ficaria depois do embarque).
+    const date = toDateInputValue(todayDateOnly())
+    for (const item of SEED_ITEMS[activeGuia] ?? []) {
+      addPurchase({
+        name: item.name,
+        guia: activeGuia,
+        category: item.category,
+        totalValue: '',
+        installments: 1,
+        date,
+        splitArthur: defaultSplitArthur,
+      })
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -69,6 +125,10 @@ export function PurchasesTab() {
           + Nova compra
         </button>
       </div>
+
+      <GuiaTabs guiaTotals={guiaTotals} activeGuia={activeGuia} onChange={setActiveGuia} />
+
+      {activeGuiaData && <GuiaHeader guia={activeGuiaData} />}
 
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
@@ -93,11 +153,22 @@ export function PurchasesTab() {
       </div>
 
       <div className="space-y-3">
-        {filteredPurchases.length === 0 ? (
+        {guiaPurchases.length === 0 ? (
           <div className="rounded-xl border border-dashed border-hairline bg-card/60 p-8 text-center text-inkSoft">
-            {purchases.length === 0
-              ? 'Nenhuma compra registrada ainda. Toque em "+ Nova compra" para começar.'
-              : 'Nenhuma compra encontrada com esse filtro.'}
+            <p>Nenhuma compra registrada ainda neste guia.</p>
+            {SEED_ITEMS[activeGuia]?.length > 0 && (
+              <button
+                type="button"
+                onClick={handleSeedGuia}
+                className="mt-4 rounded-xl bg-gold/15 px-5 py-2.5 font-semibold text-gold hover:bg-gold/25"
+              >
+                + Carregar itens sugeridos
+              </button>
+            )}
+          </div>
+        ) : filteredPurchases.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-hairline bg-card/60 p-8 text-center text-inkSoft">
+            Nenhuma compra encontrada com esse filtro neste guia.
           </div>
         ) : (
           filteredPurchases.map((purchase) => (
@@ -113,7 +184,12 @@ export function PurchasesTab() {
 
       {isFormOpen && (
         <Modal title={editingPurchase ? 'Editar compra' : 'Nova compra'} onClose={closeForm}>
-          <PurchaseForm initialData={editingPurchase} onSubmit={handleSubmit} onCancel={closeForm} />
+          <PurchaseForm
+            initialData={editingPurchase}
+            defaultGuia={activeGuia}
+            onSubmit={handleSubmit}
+            onCancel={closeForm}
+          />
         </Modal>
       )}
 

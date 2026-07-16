@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useAppData } from '../../context/AppDataContext.jsx'
-import { computeContributions, computePurchaseTotals } from '../../utils/finance.js'
+import { computeContributions, computeGuiaTotals, computePurchaseTotals } from '../../utils/finance.js'
 import { formatCurrency } from '../../utils/format.js'
 import { ContributionBar } from './ContributionBar.jsx'
 import { DefaultSplitSlider } from './DefaultSplitSlider.jsx'
+import { GuiaSummary } from './GuiaSummary.jsx'
 
 function StatCard({ label, value, accent, editable, onSave }) {
   const [editing, setEditing] = useState(false)
@@ -68,6 +69,7 @@ export function Dashboard() {
 
   const totals = useMemo(() => computePurchaseTotals(purchases, budgetTotal), [purchases, budgetTotal])
   const contributions = useMemo(() => computeContributions(purchases), [purchases])
+  const guiaTotals = useMemo(() => computeGuiaTotals(purchases), [purchases])
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -86,6 +88,8 @@ export function Dashboard() {
         <ContributionBar arthurTotal={contributions.arthur} isaTotal={contributions.isa} />
         <DefaultSplitSlider />
       </div>
+
+      <GuiaSummary guiaTotals={guiaTotals} />
     </div>
   )
 }

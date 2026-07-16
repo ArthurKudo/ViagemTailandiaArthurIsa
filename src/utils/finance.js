@@ -3,6 +3,18 @@
 // Nenhuma tela deve guardar um total em useState separado — sempre useMemo(() => fn(purchases), [purchases]).
 
 import { addMonths, clamp, monthKey, monthLabel, monthsBetween, parseDateOnly, todayDateOnly } from './date.js'
+import { DEFAULT_GUIA, GUIAS } from './constants.js'
+
+export function computeGuiaTotals(purchases) {
+  const totals = new Map(GUIAS.map((g) => [g.key, { total: 0, count: 0 }]))
+  for (const p of purchases) {
+    const key = totals.has(p.guia) ? p.guia : DEFAULT_GUIA
+    const entry = totals.get(key)
+    entry.total += Number(p.totalValue) || 0
+    entry.count += 1
+  }
+  return GUIAS.map((g) => ({ ...g, ...totals.get(g.key) }))
+}
 
 export function computePurchaseTotals(purchases, budgetTotal) {
   const totalCommitted = purchases.reduce((sum, p) => sum + (Number(p.totalValue) || 0), 0)

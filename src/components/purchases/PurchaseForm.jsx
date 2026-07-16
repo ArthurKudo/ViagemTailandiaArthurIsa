@@ -1,14 +1,16 @@
 import { useState } from 'react'
 import { useAppData } from '../../context/AppDataContext.jsx'
 import { toDateInputValue, todayDateOnly } from '../../utils/date.js'
+import { DEFAULT_GUIA, GUIAS } from '../../utils/constants.js'
 
 const NEW_CATEGORY_VALUE = '__new__'
 
-export function PurchaseForm({ initialData, onSubmit, onCancel }) {
+export function PurchaseForm({ initialData, defaultGuia, onSubmit, onCancel }) {
   const { categories, addCategory, defaultSplitArthur } = useAppData()
   const isEditing = Boolean(initialData)
 
   const [name, setName] = useState(initialData?.name ?? '')
+  const [guia, setGuia] = useState(initialData?.guia ?? defaultGuia ?? DEFAULT_GUIA)
   const [category, setCategory] = useState(initialData?.category ?? categories[0] ?? '')
   const [isAddingCategory, setIsAddingCategory] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
@@ -63,6 +65,7 @@ export function PurchaseForm({ initialData, onSubmit, onCancel }) {
 
     onSubmit({
       name: trimmedName,
+      guia,
       category: finalCategory,
       totalValue: parsedValue,
       installments: parsedInstallments,
@@ -84,6 +87,22 @@ export function PurchaseForm({ initialData, onSubmit, onCancel }) {
           placeholder="Ex: Passagem aérea ITJ-BKK"
           className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-jade"
         />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-sm font-medium text-inkSoft">Guia</label>
+        <select
+          value={guia}
+          onChange={(e) => setGuia(e.target.value)}
+          className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-jade"
+        >
+          {GUIAS.map((g) => (
+            <option key={g.key} value={g.key}>
+              {g.label}
+              {g.dateRange ? ` (${g.dateRange})` : ''}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div>
