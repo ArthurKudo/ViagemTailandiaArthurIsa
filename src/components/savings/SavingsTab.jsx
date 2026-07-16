@@ -10,6 +10,7 @@ import { SavingsEntryCard } from './SavingsEntryCard.jsx'
 import { SavingsEntryForm } from './SavingsEntryForm.jsx'
 import { SavingsEvolution } from './SavingsEvolution.jsx'
 import { SavingsProgress } from './SavingsProgress.jsx'
+import { SavingsSplitSlider } from './SavingsSplitSlider.jsx'
 
 export function SavingsTab() {
   const {
@@ -17,6 +18,8 @@ export function SavingsTab() {
     setSavingsGoal,
     savingsInitial,
     setSavingsInitial,
+    savingsSplitArthur,
+    setSavingsSplitArthur,
     savingsEntries,
     addSavingsEntry,
     updateSavingsEntry,
@@ -103,6 +106,8 @@ export function SavingsTab() {
       </div>
 
       <SavingsProgress summary={summary} goal={savingsGoal} />
+
+      <SavingsSplitSlider goal={savingsGoal} splitArthur={savingsSplitArthur} onChange={setSavingsSplitArthur} />
 
       <SavingsEvolution evolution={evolution} />
 

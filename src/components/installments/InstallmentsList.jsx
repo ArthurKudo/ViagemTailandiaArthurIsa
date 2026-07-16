@@ -3,7 +3,7 @@ import { formatCurrency, formatDate } from '../../utils/format.js'
 
 export function InstallmentsList({ purchases, onEdit, onDelete }) {
   const installmentPurchases = purchases
-    .filter((p) => Number(p.installments) > 1)
+    .filter((p) => !p.cashToBring && Number(p.installments) > 1)
     .sort((a, b) => (a.date < b.date ? 1 : -1))
 
   if (installmentPurchases.length === 0) {

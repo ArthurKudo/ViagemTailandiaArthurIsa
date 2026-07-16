@@ -36,14 +36,11 @@ export function PurchasesTab() {
   const { purchases, categories, defaultSplitArthur, addPurchase, updatePurchase, deletePurchase } =
     useAppData()
 
-  // Abre no guia que já tem compras (importante pra quem já usava o app antes desta
-  // versão — as compras antigas caem em "geral" por padrão, então não faz sentido
-  // sempre abrir no primeiro guia cronológico, que ficaria vazio e pareceria "sumiu tudo").
-  // Sem compra nenhuma ainda (uso novo), abre no início do itinerário.
-  const [activeGuia, setActiveGuia] = useState(() => {
-    const withData = computeGuiaTotals(purchases).find((g) => g.count > 0)
-    return withData ? withData.key : GUIAS[0].key
-  })
+  // null = "automático": abre no primeiro guia que tem compras (importante porque os
+  // dados chegam do Firebase de forma assíncrona — um valor fixo calculado na montagem
+  // rodaria antes dos dados existirem e abriria num guia vazio, parecendo "sumiu tudo").
+  // Vira um valor fixo assim que o usuário escolhe um guia manualmente.
+  const [selectedGuia, setSelectedGuia] = useState(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingPurchase, setEditingPurchase] = useState(null)
   const [deletingPurchase, setDeletingPurchase] = useState(null)
@@ -52,6 +49,7 @@ export function PurchasesTab() {
   const [categoryFilter, setCategoryFilter] = useState('all')
 
   const guiaTotals = useMemo(() => computeGuiaTotals(purchases), [purchases])
+  const activeGuia = selectedGuia ?? guiaTotals.find((g) => g.count > 0)?.key ?? GUIAS[0].key
   const activeGuiaData = guiaTotals.find((g) => g.key === activeGuia)
 
   const guiaPurchases = useMemo(
@@ -133,7 +131,7 @@ export function PurchasesTab() {
         </button>
       </div>
 
-      <GuiaTabs guiaTotals={guiaTotals} activeGuia={activeGuia} onChange={setActiveGuia} />
+      <GuiaTabs guiaTotals={guiaTotals} activeGuia={activeGuia} onChange={setSelectedGuia} />
 
       {activeGuiaData && <GuiaHeader guia={activeGuiaData} />}
 

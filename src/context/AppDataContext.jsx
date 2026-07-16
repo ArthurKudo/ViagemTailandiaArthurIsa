@@ -1,21 +1,22 @@
 import { createContext, useCallback, useContext, useMemo } from 'react'
-import { useLocalStorage } from '../hooks/useLocalStorage.js'
+import { useFirebaseState } from '../hooks/useFirebaseState.js'
 import { generateId } from '../utils/id.js'
 import { DEFAULT_CATEGORIES } from '../utils/constants.js'
 
-const STORAGE_PREFIX = 'tailandia:'
+const STORAGE_PREFIX = 'tailandia/'
 
 const AppDataContext = createContext(null)
 
 export function AppDataProvider({ children }) {
-  const [purchases, setPurchases] = useLocalStorage(`${STORAGE_PREFIX}purchases`, [])
-  const [categories, setCategories] = useLocalStorage(`${STORAGE_PREFIX}categories`, DEFAULT_CATEGORIES)
-  const [budgetTotal, setBudgetTotal] = useLocalStorage(`${STORAGE_PREFIX}budgetTotal`, 0)
-  const [defaultSplitArthur, setDefaultSplitArthur] = useLocalStorage(`${STORAGE_PREFIX}defaultSplitArthur`, 50)
+  const [purchases, setPurchases] = useFirebaseState(`${STORAGE_PREFIX}purchases`, [])
+  const [categories, setCategories] = useFirebaseState(`${STORAGE_PREFIX}categories`, DEFAULT_CATEGORIES)
+  const [budgetTotal, setBudgetTotal] = useFirebaseState(`${STORAGE_PREFIX}budgetTotal`, 0)
+  const [defaultSplitArthur, setDefaultSplitArthur] = useFirebaseState(`${STORAGE_PREFIX}defaultSplitArthur`, 50)
 
-  const [savingsGoal, setSavingsGoal] = useLocalStorage(`${STORAGE_PREFIX}savingsGoal`, 0)
-  const [savingsInitial, setSavingsInitial] = useLocalStorage(`${STORAGE_PREFIX}savingsInitial`, 0)
-  const [savingsEntries, setSavingsEntries] = useLocalStorage(`${STORAGE_PREFIX}savingsEntries`, [])
+  const [savingsGoal, setSavingsGoal] = useFirebaseState(`${STORAGE_PREFIX}savingsGoal`, 0)
+  const [savingsInitial, setSavingsInitial] = useFirebaseState(`${STORAGE_PREFIX}savingsInitial`, 0)
+  const [savingsSplitArthur, setSavingsSplitArthur] = useFirebaseState(`${STORAGE_PREFIX}savingsSplitArthur`, 50)
+  const [savingsEntries, setSavingsEntries] = useFirebaseState(`${STORAGE_PREFIX}savingsEntries`, [])
 
   const addPurchase = useCallback(
     (data) => {
@@ -44,18 +45,15 @@ export function AppDataProvider({ children }) {
     (name) => {
       const trimmed = name.trim()
       if (!trimmed) return null
-      let added = trimmed
+      const existing = categories.find((c) => c.toLowerCase() === trimmed.toLowerCase())
+      if (existing) return existing
       setCategories((prev) => {
-        const exists = prev.some((c) => c.toLowerCase() === trimmed.toLowerCase())
-        if (exists) {
-          added = prev.find((c) => c.toLowerCase() === trimmed.toLowerCase())
-          return prev
-        }
-        return [...prev, trimmed]
+        const alreadyThere = prev.some((c) => c.toLowerCase() === trimmed.toLowerCase())
+        return alreadyThere ? prev : [...prev, trimmed]
       })
-      return added
+      return trimmed
     },
-    [setCategories],
+    [categories, setCategories],
   )
 
   const addSavingsEntry = useCallback(
@@ -100,6 +98,8 @@ export function AppDataProvider({ children }) {
       setSavingsGoal,
       savingsInitial,
       setSavingsInitial,
+      savingsSplitArthur,
+      setSavingsSplitArthur,
       savingsEntries,
       addSavingsEntry,
       updateSavingsEntry,
@@ -120,6 +120,8 @@ export function AppDataProvider({ children }) {
       setSavingsGoal,
       savingsInitial,
       setSavingsInitial,
+      savingsSplitArthur,
+      setSavingsSplitArthur,
       savingsEntries,
       addSavingsEntry,
       updateSavingsEntry,

@@ -54,6 +54,7 @@ export function installmentsElapsed(purchase, today = todayDateOnly()) {
 }
 
 export function installmentLabel(purchase, today = todayDateOnly()) {
+  if (purchase.cashToBring) return '💵 Dinheiro'
   const installments = Math.max(1, Number(purchase.installments) || 1)
   if (installments <= 1) return 'à vista'
   return `${installmentsElapsed(purchase, today)}/${installments}x`
@@ -70,6 +71,7 @@ export function computeInstallmentCalendar(purchases, monthsAhead = 6, today = t
   const totals = months.map(() => 0)
 
   for (const purchase of purchases) {
+    if (purchase.cashToBring) continue
     const installments = Math.max(1, Number(purchase.installments) || 1)
     const unit = installmentUnitValue(purchase)
     const purchaseDate = parseDateOnly(purchase.date)
@@ -111,6 +113,15 @@ export function computeJourneyProgress(startDate, targetDate, now = new Date()) 
   if (total <= 0) return 100
   const elapsed = now.getTime() - startDate.getTime()
   return clamp((elapsed / total) * 100, 0, 100)
+}
+
+export function computeSavingsSplit(goal, splitArthur) {
+  const safeGoal = Number(goal) || 0
+  const arthurPct = clamp(splitArthur ?? 50, 0, 100)
+  return {
+    arthur: safeGoal * (arthurPct / 100),
+    isa: safeGoal * (1 - arthurPct / 100),
+  }
 }
 
 export function computeSavingsSummary({ goal, initial, entries }, tripDate, today = todayDateOnly()) {

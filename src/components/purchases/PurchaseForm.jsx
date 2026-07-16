@@ -15,6 +15,7 @@ export function PurchaseForm({ initialData, defaultGuia, onSubmit, onCancel }) {
   const [isAddingCategory, setIsAddingCategory] = useState(false)
   const [newCategoryName, setNewCategoryName] = useState('')
   const [totalValue, setTotalValue] = useState(initialData ? String(initialData.totalValue) : '')
+  const [cashToBring, setCashToBring] = useState(initialData?.cashToBring ?? false)
   const [installments, setInstallments] = useState(initialData ? String(initialData.installments) : '1')
   const [date, setDate] = useState(initialData?.date ?? toDateInputValue(todayDateOnly()))
   const [splitArthur, setSplitArthur] = useState(
@@ -38,7 +39,7 @@ export function PurchaseForm({ initialData, defaultGuia, onSubmit, onCancel }) {
 
     const trimmedName = name.trim()
     const parsedValue = Number(String(totalValue).replace(',', '.'))
-    const parsedInstallments = Math.max(1, parseInt(installments, 10) || 1)
+    const parsedInstallments = cashToBring ? 1 : Math.max(1, parseInt(installments, 10) || 1)
     let finalCategory = category
 
     if (isAddingCategory) {
@@ -68,6 +69,7 @@ export function PurchaseForm({ initialData, defaultGuia, onSubmit, onCancel }) {
       guia,
       category: finalCategory,
       totalValue: parsedValue,
+      cashToBring,
       installments: parsedInstallments,
       date,
       splitArthur: Number(splitArthur),
@@ -141,7 +143,23 @@ export function PurchaseForm({ initialData, defaultGuia, onSubmit, onCancel }) {
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <label className="flex items-start gap-3 rounded-xl border border-ink/15 bg-paper px-4 py-3">
+        <input
+          type="checkbox"
+          checked={cashToBring}
+          onChange={(e) => setCashToBring(e.target.checked)}
+          className="mt-0.5 h-5 w-5 shrink-0 accent-jade"
+        />
+        <span className="text-sm text-ink">
+          <span className="font-semibold">💵 Dinheiro pra levar</span>
+          <br />
+          <span className="text-inkSoft">
+            Saque antes da viagem — não entra no calendário de parcelas
+          </span>
+        </span>
+      </label>
+
+      <div className={cashToBring ? '' : 'grid grid-cols-2 gap-3'}>
         <div>
           <label className="mb-1 block text-sm font-medium text-inkSoft">Valor total (R$)</label>
           <input
@@ -155,17 +173,19 @@ export function PurchaseForm({ initialData, defaultGuia, onSubmit, onCancel }) {
             className="font-money w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-jade"
           />
         </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium text-inkSoft">Parcelas</label>
-          <input
-            type="number"
-            inputMode="numeric"
-            min="1"
-            value={installments}
-            onChange={(e) => setInstallments(e.target.value)}
-            className="font-money w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-jade"
-          />
-        </div>
+        {!cashToBring && (
+          <div>
+            <label className="mb-1 block text-sm font-medium text-inkSoft">Parcelas</label>
+            <input
+              type="number"
+              inputMode="numeric"
+              min="1"
+              value={installments}
+              onChange={(e) => setInstallments(e.target.value)}
+              className="font-money w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-base outline-none focus:border-jade"
+            />
+          </div>
+        )}
       </div>
 
       <div>
