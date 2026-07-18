@@ -17,7 +17,7 @@ export function StatCard({ label, value, accent, editable, onSave }) {
   }
 
   return (
-    <div className="rounded-2xl bg-card p-4 shadow-sm shadow-ink/5 sm:p-5">
+    <div className="rounded-2xl bg-card p-4 shadow-sm shadow-ink/5 sm:p-5" style={{ containerType: 'inline-size' }}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-medium uppercase tracking-wide text-inkSoft sm:text-xs">{label}</p>
         {editable && !editing && (
@@ -51,7 +51,10 @@ export function StatCard({ label, value, accent, editable, onSave }) {
           </button>
         </div>
       ) : (
-        <p className={`font-money mt-2 truncate text-xl font-semibold sm:text-2xl ${accent ?? 'text-ink'}`}>
+        <p
+          className={`font-money mt-2 whitespace-nowrap font-semibold leading-tight ${accent ?? 'text-ink'}`}
+          style={{ fontSize: 'clamp(0.9rem, 11cqw, 1.5rem)' }}
+        >
           {typeof value === 'number' ? formatCurrency(value) : value}
         </p>
       )}

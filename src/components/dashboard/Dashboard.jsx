@@ -16,7 +16,7 @@ export function Dashboard() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
         <StatCard label="Orçamento total" value={budgetTotal} editable onSave={setBudgetTotal} />
         <StatCard label="Total comprometido" value={totals.totalCommitted} />
         <StatCard
