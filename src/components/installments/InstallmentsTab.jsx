@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useAppData } from '../../context/AppDataContext.jsx'
-import { computeInstallmentCalendar } from '../../utils/finance.js'
+import { computeCashToBring, computeInstallmentCalendar } from '../../utils/finance.js'
+import { formatCurrency } from '../../utils/format.js'
 import { ConfirmDialog } from '../common/ConfirmDialog.jsx'
 import { Modal } from '../common/Modal.jsx'
 import { PurchaseForm } from '../purchases/PurchaseForm.jsx'
@@ -14,6 +15,7 @@ export function InstallmentsTab() {
   const [deletingPurchase, setDeletingPurchase] = useState(null)
 
   const months = useMemo(() => computeInstallmentCalendar(purchases, 6), [purchases])
+  const cash = useMemo(() => computeCashToBring(purchases), [purchases])
 
   function handleSubmit(data) {
     updatePurchase(editingPurchase.id, data)
@@ -57,6 +59,24 @@ export function InstallmentsTab() {
         <InstallmentsCalendar months={months} />
       ) : (
         <InstallmentsList purchases={purchases} onEdit={setEditingPurchase} onDelete={setDeletingPurchase} />
+      )}
+
+      {cash.items.length > 0 && (
+        <div className="rounded-xl bg-card p-4 shadow-sm shadow-ink/5">
+          <div className="flex items-baseline justify-between gap-2">
+            <span className="font-display text-base font-bold text-jadeDark">💵 Dinheiro pra levar</span>
+            <span className="font-money text-lg font-semibold text-ink">{formatCurrency(cash.total)}</span>
+          </div>
+          <p className="text-xs text-inkSoft">Saques antes da viagem — fora do calendário de parcelas</p>
+          <ul className="mt-3 space-y-1.5 border-t border-ink/10 pt-3">
+            {cash.items.map((item) => (
+              <li key={item.id} className="flex items-baseline justify-between gap-2 text-sm">
+                <span className="min-w-0 truncate text-ink">{item.name}</span>
+                <span className="font-money shrink-0 text-inkSoft">{formatCurrency(Number(item.totalValue) || 0)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {editingPurchase && (

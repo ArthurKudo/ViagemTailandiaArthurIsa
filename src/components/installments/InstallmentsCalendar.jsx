@@ -17,6 +17,25 @@ export function InstallmentsCalendar({ months }) {
               style={{ width: `${m.total > 0 ? Math.max((m.total / maxTotal) * 100, 4) : 0}%` }}
             />
           </div>
+
+          {m.items.length > 0 && (
+            <ul className="mt-3 space-y-1.5 border-t border-ink/10 pt-3">
+              {m.items.map((item) => (
+                <li
+                  key={`${item.id}-${item.installmentNumber}`}
+                  className="flex items-baseline justify-between gap-2 text-sm"
+                >
+                  <span className="min-w-0 truncate text-ink">
+                    {item.name}
+                    <span className="ml-1.5 text-xs text-inkSoft">
+                      {item.installments > 1 ? `${item.installmentNumber}/${item.installments}x` : 'à vista'}
+                    </span>
+                  </span>
+                  <span className="font-money shrink-0 text-inkSoft">{formatCurrency(item.value)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ))}
     </div>

@@ -68,7 +68,7 @@ export function installmentUnitValue(purchase) {
 export function computeInstallmentCalendar(purchases, monthsAhead = 6, today = todayDateOnly()) {
   const startMonth = new Date(today.getFullYear(), today.getMonth(), 1)
   const months = Array.from({ length: monthsAhead }, (_, i) => addMonths(startMonth, i))
-  const totals = months.map(() => 0)
+  const buckets = months.map(() => ({ total: 0, items: [] }))
 
   for (const purchase of purchases) {
     if (purchase.cashToBring) continue
@@ -81,7 +81,14 @@ export function computeInstallmentCalendar(purchases, monthsAhead = 6, today = t
       const installmentMonth = addMonths(purchaseMonth, i)
       const idx = monthsBetween(startMonth, installmentMonth)
       if (idx >= 0 && idx < monthsAhead) {
-        totals[idx] += unit
+        buckets[idx].total += unit
+        buckets[idx].items.push({
+          id: purchase.id,
+          name: purchase.name,
+          value: unit,
+          installmentNumber: i + 1,
+          installments,
+        })
       }
     }
   }
@@ -89,8 +96,15 @@ export function computeInstallmentCalendar(purchases, monthsAhead = 6, today = t
   return months.map((date, i) => ({
     key: monthKey(date),
     label: monthLabel(date),
-    total: totals[i],
+    total: buckets[i].total,
+    items: buckets[i].items.sort((a, b) => b.value - a.value),
   }))
+}
+
+export function computeCashToBring(purchases) {
+  const items = purchases.filter((p) => p.cashToBring)
+  const total = items.reduce((sum, p) => sum + (Number(p.totalValue) || 0), 0)
+  return { total, items }
 }
 
 export function computeCountdown(targetDate, now = new Date()) {
